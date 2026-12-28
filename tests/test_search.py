@@ -1,3 +1,4 @@
+import os
 import pickle
 import numpy as np
 import pytest
@@ -21,6 +22,8 @@ def test_weight_dimension_and_repeatability(cls):
 
 @pytest.mark.parametrize("mode", ["thread", "process"])
 def test_parallel_matches_swarm(mode):
+    if mode == "process" and (os.cpu_count() or 1) < 3:
+        pytest.skip("MEALPY requires at least three CPUs for two explicit process workers")
     model = MhaSoniaRegressor(mode="swarm", optimizer_params=dict(epoch=1, pop_size=5), random_state=8)
     expected = model.fit(X, y).weights_.copy()
     model.set_params(mode=mode, n_workers=2).fit(X, y)

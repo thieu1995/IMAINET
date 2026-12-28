@@ -124,5 +124,5 @@ class _Network(BaseEstimator):
 
 class _Probability:
     def predict_proba(self, X):
-        """Return softmax probabilities in classes_ order."""
+        """Return softmax probabilities in ``classes_`` order."""
         return softmax(self._scores(X), axis=1)

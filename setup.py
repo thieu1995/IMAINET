@@ -3,7 +3,7 @@ from setuptools import setup, find_packages
 
 
 def readme():
-    with open('README.md', encoding='utf-8') as f:
+    with open("README.md", encoding="utf-8") as f:
         README = f.read()
     return README
 
@@ -19,13 +19,13 @@ setup(
     keywords=["SONIA", "SSNN", "immune algorithm", "machine learning", "metaheuristics", "mealpy"],
     url="https://github.com/thieu1995/IMAINET",
     project_urls={
-        'Documentation': 'https://imainet.readthedocs.io/',
-        'Source Code': 'https://github.com/thieu1995/IMAINET',
-        'Bug Tracker': 'https://github.com/thieu1995/IMAINET/issues',
-        'Change Log': 'https://github.com/thieu1995/IMAINET/blob/main/ChangeLog.md',
-        'Forum': 'https://t.me/+fRVCJGuGJg1mNDg1',
+        "Documentation": "https://imainet.readthedocs.io/",
+        "Source Code": "https://github.com/thieu1995/IMAINET",
+        "Bug Tracker": "https://github.com/thieu1995/IMAINET/issues",
+        "Change Log": "https://github.com/thieu1995/IMAINET/blob/main/ChangeLog.md",
+        "Forum": "https://t.me/+fRVCJGuGJg1mNDg1",
     },
-    packages=find_packages(exclude=['tests*', 'examples*']),
+    packages=find_packages(exclude=["tests*", "examples*"]),
     include_package_data=True,
     license="GPLv3",
     classifiers=[
@@ -40,7 +40,8 @@ setup(
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
-        "Topic :: System :: Benchmark",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
         "Topic :: Scientific/Engineering",
         "Topic :: Scientific/Engineering :: Mathematics",
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
