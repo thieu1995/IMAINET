@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 import numpy as np
-from sklearn.base import ClassifierMixin, RegressorMixin
+from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin
 
 from .base import _Network, _Probability, loss
 from .features import positive
@@ -90,7 +90,7 @@ class _Mha(_Network):
         self.weights_ = solution.reshape(-1, y.shape[1]).copy()
 
 
-class MhaSoniaRegressor(RegressorMixin, _Mha):
+class MhaSoniaRegressor(RegressorMixin, MultiOutputMixin, _Mha):
     """Search output weights and biases with MEALPY after hidden-layer construction."""
 
 

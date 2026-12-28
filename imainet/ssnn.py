@@ -14,7 +14,7 @@ class ImmuneSsnnTransformer(SoniaTransformer):
         stimulation_level=0.25,
         positive_number=0.15,
         max_nodes=50,
-        activation="gaussian",
+        activation="identity",
         scaling="minmax",
         random_state=None,
     ):
@@ -37,7 +37,7 @@ class SomSsnnTransformer(ImmuneSsnnTransformer):
         stimulation_level=0.25,
         positive_number=0.15,
         max_nodes=50,
-        activation="gaussian",
+        activation="identity",
         scaling="minmax",
         random_state=None,
         neighbourhood_density=0.2,

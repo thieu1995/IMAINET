@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 import numpy as np
-from sklearn.base import ClassifierMixin, RegressorMixin, clone
+from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin, clone
 from sklearn.preprocessing import StandardScaler
 
 from .base import _Network, _Probability, loss
@@ -94,7 +94,7 @@ class _Structure(_Network):
         return super()._make_encoder().set_params(**self.growth_params_)
 
 
-class StructureSsnnRegressor(RegressorMixin, _Structure):
+class StructureSsnnRegressor(RegressorMixin, MultiOutputMixin, _Structure):
     """Evolve immune growth and ridge regularization on a regression validation split."""
 
 

@@ -2,7 +2,7 @@
 
 import numpy as np
 from scipy.special import softmax
-from sklearn.base import ClassifierMixin, RegressorMixin
+from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin
 
 from .base import _Network, _Probability, loss
 from .features import positive
@@ -70,7 +70,7 @@ class _Gradient(_Network):
         adam(self, H, y, H_val, y_val, np.zeros((H.shape[1] + 1, y.shape[1])))
 
 
-class SoniaRegressor(RegressorMixin, _Gradient):
+class SoniaRegressor(RegressorMixin, MultiOutputMixin, _Gradient):
     """SONIA with an Adam-trained linear output for one or more continuous targets."""
 
 

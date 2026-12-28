@@ -1,7 +1,7 @@
 """Closed-form regularized output fitting, also used during structure search."""
 
 import numpy as np
-from sklearn.base import ClassifierMixin, RegressorMixin
+from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin
 from sklearn.linear_model import Ridge
 
 from .base import _Network, _Probability
@@ -24,7 +24,7 @@ class _Ridge(_Network):
         self.weights_ = ridge_weights(H, y, self.alpha)
 
 
-class RidgeSoniaRegressor(RegressorMixin, _Ridge):
+class RidgeSoniaRegressor(RegressorMixin, MultiOutputMixin, _Ridge):
     """Fit regularized least squares on SONIA activations."""
 
 

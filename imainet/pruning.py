@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 import numpy as np
-from sklearn.base import ClassifierMixin, RegressorMixin
+from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin
 
 from .base import _Network, _Probability, loss
 from .ridge import ridge_weights
@@ -80,7 +80,7 @@ class _Pruned(_Network):
         return self._features(X)[:, self.support_]
 
 
-class PrunedSoniaRegressor(RegressorMixin, _Pruned):
+class PrunedSoniaRegressor(RegressorMixin, MultiOutputMixin, _Pruned):
     """Select hidden units by penalized validation error and fit a ridge readout."""
 
 

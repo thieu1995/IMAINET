@@ -63,7 +63,7 @@ class SoniaTransformer(TransformerMixin, BaseEstimator):
         distance_level=0.5,
         max_nodes=50,
         mutation="mean",
-        activation="gaussian",
+        activation="identity",
         scaling="minmax",
         random_state=None,
     ):
@@ -137,7 +137,7 @@ class SoniaTransformer(TransformerMixin, BaseEstimator):
         if self.scaling is not None:
             self.scaler_ = DataTransformer(self.scaling).fit(X)
             X = self.scaler_.transform(X)
-        rng = check_random_state(self.random_state)
+        rng = np.random.RandomState() if self.random_state is None else check_random_state(self.random_state)
         centers = self._grow(X, rng)
         self.n_constructed_ = len(centers)
         if self.mutation is not None and len(centers) < self.max_nodes:

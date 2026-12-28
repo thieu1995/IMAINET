@@ -49,7 +49,10 @@ class _Network(BaseEstimator):
             self._single_output = y.ndim == 1
             y = np.asarray(y, dtype=float).reshape(len(X), -1)
 
-        seeds = np.random.SeedSequence(self.random_state).generate_state(4).tolist()
+        seed = self.random_state
+        if isinstance(seed, np.random.RandomState):
+            seed = seed.randint(2**32)
+        seeds = np.random.SeedSequence(seed).generate_state(4).tolist()
         split_seed, self._encoder_seed, self._optimizer_seed, self._gradient_seed = seeds
         X_val = y_val = None
         fraction = getattr(self, "validation_fraction", None)

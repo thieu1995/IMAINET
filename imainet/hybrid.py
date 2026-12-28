@@ -1,6 +1,6 @@
 """Global weight search followed by local gradient updates."""
 
-from sklearn.base import ClassifierMixin, RegressorMixin
+from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin
 
 from .base import _Probability
 from .gradient import adam
@@ -37,7 +37,7 @@ class _Hybrid(_Mha):
         adam(self, H, y, H_val, y_val, self.weights_)
 
 
-class HybridSoniaRegressor(RegressorMixin, _Hybrid):
+class HybridSoniaRegressor(RegressorMixin, MultiOutputMixin, _Hybrid):
     """Refine the best MEALPY output matrix by mini-batch Adam."""
 
 

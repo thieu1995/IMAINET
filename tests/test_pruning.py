@@ -1,4 +1,3 @@
-import numpy as np
 import pytest
 from sklearn.datasets import load_iris
 from imainet import PrunedSoniaClassifier, PrunedSoniaRegressor, SoniaTransformer
