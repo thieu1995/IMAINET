@@ -36,7 +36,12 @@ def test_estimator_api(name):
         np.testing.assert_allclose(proba.sum(axis=1), 1.0)
     else:
         multi = np.column_stack((y, X[:, 0]))
-        pred = cross_val_predict(model, X, multi, cv=KFold(2))
+        if name == "FeedbackSsnnRegressor":
+            # A sequence must be forecast in order from a preceding block.
+            pred = model.fit(X[:100], multi[:100]).predict(X[100:])
+            multi = multi[100:]
+        else:
+            pred = cross_val_predict(model, X, multi, cv=KFold(2))
         assert np.isfinite(pred).all() and pred.shape == multi.shape
 
 

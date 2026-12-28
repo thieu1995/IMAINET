@@ -1,6 +1,7 @@
 """Immune algorithm-inspired neural networks."""
 
 from .features import DataTransformer, SoniaTransformer
+from .feedback import FeedbackSsnnRegressor
 from .gradient import SoniaClassifier, SoniaRegressor
 from .hybrid import HybridSoniaClassifier, HybridSoniaRegressor
 from .pruning import PrunedSoniaClassifier, PrunedSoniaRegressor
@@ -12,6 +13,7 @@ from .structure import StructureSsnnRegressor, StructureSsnnClassifier
 __version__ = "1.0.0"
 __all__ = [
     "DataTransformer",
+    "FeedbackSsnnRegressor",
     "GridSoniaTransformer",
     "HybridSoniaClassifier",
     "HybridSoniaRegressor",
