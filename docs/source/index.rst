@@ -12,6 +12,7 @@ class labels or continuous targets. Install a checkout with
 
    methods
    training
+   benchmark
    examples
    api
 

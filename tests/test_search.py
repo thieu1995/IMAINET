@@ -34,3 +34,12 @@ def test_parallel_matches_swarm(mode):
 def test_invalid_mode():
     with pytest.raises(ValueError, match="n_workers"):
         MhaSoniaClassifier(n_workers=2).fit(X, y)
+
+
+def test_regression_objectives_and_auto_bound():
+    model = MhaSoniaRegressor(optimizer_params=PARAMS, random_state=5, objective="mae").fit(X, y)
+    assert model.weight_bound_ == pytest.approx(np.sqrt(3 / model.n_hidden_))
+    assert np.abs(model.weights_).max() <= model.weight_bound_
+    assert model.best_fitness_ == pytest.approx(np.mean(np.abs(y - model.predict(X))) / y.std())
+    with pytest.raises(ValueError, match="objective"):
+        model.set_params(objective="invalid").fit(X, y)

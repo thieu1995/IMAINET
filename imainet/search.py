@@ -56,10 +56,14 @@ class _OutputLoss:
     H: np.ndarray
     y: np.ndarray
     classifier: bool
+    objective: str
 
     def __call__(self, vector):
         weights = vector.reshape(self.H.shape[1] + 1, self.y.shape[1])
-        return float(loss(self.y, readout(self.H, weights), self.classifier))
+        scores = readout(self.H, weights)
+        if self.objective == "mae":
+            return float(np.mean(np.abs(scores - self.y)))
+        return float(loss(self.y, scores, self.classifier))
 
 
 class _Mha(_Network):
@@ -82,16 +86,41 @@ class _Mha(_Network):
         self.random_state = random_state
 
     def _train_output(self, H, y, H_val, y_val):
-        positive(self.weight_bound, "weight_bound")
+        self.objective_ = getattr(self, "objective", "cross_entropy" if self._classification else "half_mse")
+        if not self._classification and self.objective_ not in ("half_mse", "mae"):
+            raise ValueError("objective must be 'half_mse' or 'mae'")
+        # For independent uniform weights, the expected variance of a sum
+        # of h standardized features is h * bound**2 / 3.
+        bound = np.sqrt(3.0 / H.shape[1]) if self.weight_bound == "auto" else self.weight_bound
+        positive(bound, "weight_bound")
+        self.weight_bound_ = float(bound)
         size = (H.shape[1] + 1) * y.shape[1]
-        bounds = np.full(size, self.weight_bound, dtype=float)
-        objective = _OutputLoss(H, y, self._classification)
+        bounds = np.full(size, self.weight_bound_, dtype=float)
+        objective = _OutputLoss(H, y, self._classification, self.objective_)
         solution = solve(self, objective, -bounds, bounds)
         self.weights_ = solution.reshape(-1, y.shape[1]).copy()
 
 
 class MhaSoniaRegressor(RegressorMixin, MultiOutputMixin, _Mha):
-    """Search output weights and biases with MEALPY after hidden-layer construction."""
+    """Optimize a linear readout on standardized targets.
+
+    The default symmetric bound is sqrt(3 / hidden width). Use a positive
+    number to specify a fixed bound. The objective can be half_mse or mae.
+    """
+
+    def __init__(
+        self,
+        encoder=None,
+        optimizer="OriginalGWO",
+        optimizer_params=None,
+        weight_bound="auto",
+        mode="single",
+        n_workers=None,
+        random_state=None,
+        objective="half_mse",
+    ):
+        super().__init__(encoder, optimizer, optimizer_params, weight_bound, mode, n_workers, random_state)
+        self.objective = objective
 
 
 class MhaSoniaClassifier(ClassifierMixin, _Probability, _Mha):

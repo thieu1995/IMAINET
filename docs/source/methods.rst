@@ -68,7 +68,9 @@ with positive regularization ``alpha``. Start here to establish a baseline.
 
 **MhaSonia** learns the layer once, then searches a flat vector of all
 weights and biases within plus or minus ``weight_bound``. It minimizes
-the training loss. The dimension increases with the number of hidden
+the training loss. MhaSoniaRegressor defaults to a width-dependent bound
+and accepts half_mse or mae. See :doc:`benchmark` for the measured effect.
+The dimension increases with the number of hidden
 units and outputs. A small population can perform poorly in this space.
 
 **HybridSonia** starts Adam at the best search vector. The initial solution
