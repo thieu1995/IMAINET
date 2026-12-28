@@ -9,11 +9,17 @@
 
 IMAINET learns the width of a hidden layer from training examples. Each hidden unit represents a prototype. When an input is too far from every prototype, the network can grow a new unit. You can inspect the resulting centers and train a classifier or regressor on their responses.
 
-**SONIA** names the immune construction and mutation algorithm. **SSNN** (Self-Structure Neural Network) names the broader family, including immune-only and self-organizing map variants. All trainers accept any of the three encoders.
+**SONIA** names the immune construction and mutation algorithm. **SSNN** (Self-Structure Neural Network) names the broader family, including immune-only and self-organizing map variants. All trainers accept any of the four encoders.
 
 ## 📦 Install
 
 From a checkout of version 1.0.0, run `python -m pip install .`. For development, run `python -m pip install -e ".[dev]"`. Python 3.8+ is supported. Adam runs on NumPy and SciPy. [MEALPY](https://github.com/thieu1995/mealpy) supplies the search algorithms and [Permetrics](https://github.com/thieu1995/permetrics) supplies evaluation metrics.
+
+## 🧭 Learn by example
+
+Follow [ten annotated examples](examples/README.md), starting with [a single sensor reading](examples/first_steps.py). Trace the fifth hidden unit created by mutation, then reconstruct a prediction by hand. The [research guide](docs/source/research.rst) explains the connections to Kohonen maps and recurrent forecasting.
+
+![SONIA prototypes connected by grid edges before and after batch SOM refinement](docs/source/sonia_map.png)
 
 ## 🚀 First classifier
 
@@ -65,10 +71,19 @@ print(search.growth_params_, search.alpha_, search.n_hidden_)
 print(search.score(X_test, y_test))
 ```
 
+## 📊 Diagnose direct weight search
+
+On Diabetes, the original three-epoch, six-individual GWO example gave CV MAE 99.84. With the same folds and seed, 30 epochs and 20 individuals gave 50.39 at fixed bounds and 45.16 with the new automatic bounds. The [full study](docs/source/benchmark.rst) compares three optimizers across seeds, checks each training objective and includes [raw results](docs/source/mha_folds.csv).
+
+`MhaSoniaRegressor` now defaults to `weight_bound="auto"` and `objective="half_mse"`. Choose `objective="mae"` for absolute error on standardized targets. Set `weight_bound=1.0` to reproduce the previous bound. See [training with MEALPY](examples/train_mha.py).
+
 ## 🧪 Workflows
 
 - [Tune a pipeline with GridSearchCV](examples/classification.py) using nested parameters such as `net__encoder__stimulation_level`.
 - [Compare all six trainers](examples/compare.py) on identical folds and evaluate the winner on a held-out test set.
+- [Compare prototype neighborhoods](examples/sonia_map.py) in input space and on a fixed grid with `GridSoniaTransformer`.
+- [Compare pruning with structure search](examples/search_structure.py) and inspect selected nodes.
+- [Forecast a block recursively](examples/feedback.py) with `FeedbackSsnnRegressor.forecast`.
 - [Check synchronous and parallel runs](examples/parallel.py) with a SOM-based encoder.
 - [Forecast one step ahead](examples/forecast.py) using chronological validation and `TimeSeriesSplit`.
 

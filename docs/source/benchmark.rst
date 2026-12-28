@@ -22,6 +22,9 @@ six individuals. GWO gave fold MAEs of 92.62, 75.29 and 131.62, averaging
 individuals. GWO searches 50 weights plus one bias here. Its original
 three-epoch run had only six initial candidates and 18 updates.
 
+.. image:: mha_comparison.png
+   :alt: Validation MAE by budget at bound one and by bound at 150 epochs and population 50
+
 What changed?
 -------------
 

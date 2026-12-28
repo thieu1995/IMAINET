@@ -2,10 +2,17 @@
 
 ## 🧬 1.0.0 — First release candidate
 
+### Research and usage
+
+- Added ten annotated examples, an illustrated walkthrough of prototype refinement and a reading guide separating SONIA, SOM and output feedback.
+- Compared GWO, PSO and DE on 243 fold fits and published the fold results. Added a reproducible check against constrained least squares.
+- Changed the default bound for `MhaSoniaRegressor` from 1.0 to sqrt(3 / hidden width). A fixed positive bound remains supported. Added MAE as an optional objective and exposed `weight_bound_` and `objective_`.
+- Added `GridSoniaTransformer` for batch SOM refinement after immune growth and `FeedbackSsnnRegressor` for one-step scenarios and recursive forecasts.
+
 ### Hidden layers
 
 - Implemented `SoniaTransformer` with distance-based stimulation, winner adaptation, restarts on growth, boundary units and sparse-gap mutation. Added mean and uniform mutation, optional construction-only mode and five activation names.
-- Added `ImmuneSsnnTransformer` and `SomSsnnTransformer`. All three encoders can be cloned, tuned and placed before other scikit-learn estimators.
+- Added `ImmuneSsnnTransformer` and `SomSsnnTransformer`. All four encoders can be cloned, tuned and placed before other scikit-learn estimators.
 - Enforced a total node cap across both phases. Recomputed assignment counts from final centers and used observed training bounds for artificial units.
 - Added `DataTransformer` for reversible min-max, standard and robust scaling.
 

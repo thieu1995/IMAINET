@@ -10,6 +10,7 @@ class labels or continuous targets. Install a checkout with
 .. toctree::
    :maxdepth: 2
 
+   research
    methods
    training
    benchmark
