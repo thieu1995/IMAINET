@@ -6,12 +6,13 @@ from .hybrid import HybridSoniaClassifier, HybridSoniaRegressor
 from .pruning import PrunedSoniaClassifier, PrunedSoniaRegressor
 from .ridge import RidgeSoniaClassifier, RidgeSoniaRegressor
 from .search import MhaSoniaClassifier, MhaSoniaRegressor
-from .ssnn import ImmuneSsnnTransformer, SomSsnnTransformer
+from .ssnn import ImmuneSsnnTransformer, SomSsnnTransformer, GridSoniaTransformer
 from .structure import StructureSsnnRegressor, StructureSsnnClassifier
 
 __version__ = "1.0.0"
 __all__ = [
     "DataTransformer",
+    "GridSoniaTransformer",
     "HybridSoniaClassifier",
     "HybridSoniaRegressor",
     "ImmuneSsnnTransformer",

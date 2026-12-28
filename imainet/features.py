@@ -123,6 +123,9 @@ class SoniaTransformer(TransformerMixin, BaseEstimator):
                     insert(a + ratio * (b - a))
         return np.asarray(units)
 
+    def _refine(self, X, centers):
+        return centers
+
     def fit(self, X, y=None):
         """Grow at most max_nodes prototypes, including mutations."""
         X = validate_data(self, X, dtype=float)
@@ -142,6 +145,7 @@ class SoniaTransformer(TransformerMixin, BaseEstimator):
         self.n_constructed_ = len(centers)
         if self.mutation is not None and len(centers) < self.max_nodes:
             centers = self._mutate(X, centers, rng)
+        centers = self._refine(X, centers)
         self.centers_ = centers
         self.n_hidden_ = len(centers)
         self.counts_ = np.bincount(cdist(X, centers).argmin(axis=1), minlength=len(centers))

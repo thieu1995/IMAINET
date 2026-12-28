@@ -19,3 +19,14 @@ def test_ssnn():
         fitted = clone(model).fit(X, X.ravel())
         assert fitted.encoder_ is not model.encoder
         assert fitted.predict(X).shape == (25,)
+
+
+def test_grid_cooperation():
+    from imainet import GridSoniaTransformer
+
+    # Two equal-sized groups. Each receives exp(-1/2) mass from the other.
+    layer = GridSoniaTransformer(mutation=None, map_epochs=1, radius=1.0, random_state=0)
+    layer.fit([[0], [1]])
+    influence = np.exp(-0.5)
+    np.testing.assert_allclose(layer.centers_.ravel(), np.array([influence, 1]) / (1 + influence))
+    np.testing.assert_array_equal(layer.counts_, [1, 1])
