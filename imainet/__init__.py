@@ -28,3 +28,7 @@ __all__ += ["ImmuneSsnnTransformer", "SomSsnnTransformer"]
 from .pruning import PrunedSoniaClassifier, PrunedSoniaRegressor
 
 __all__ += ["PrunedSoniaClassifier", "PrunedSoniaRegressor"]
+
+from .structure import StructureSsnnRegressor, StructureSsnnClassifier
+
+__all__ += ["StructureSsnnRegressor", "StructureSsnnClassifier"]
