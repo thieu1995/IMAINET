@@ -1,100 +1,126 @@
-name: Tests & Publishes to PyPI
+name: Test and package IMAINET
 
 on:
   release:
     types: [published]
   push:
-    branches:
-      - main
+    branches: [main, "dev/**"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   pull_request:
-    branches:
-      - "*"
+
+permissions:
+  contents: read
 
 env:
-  PROJECT_NAME: imainet
+  TQDM_DISABLE: "1"
+  OPENBLAS_NUM_THREADS: "1"
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  test:
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
-
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 9
-          submodules: false
-
-      - name: Use Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install ".[dev]"
+      - run: python -m pytest --cov=imainet tests
+      - run: python -m flake8 imainet tests examples
 
-      - uses: actions/cache@v3
-        id: depcache
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          path: deps
-          key: requirements-pip-${{ matrix.python-version }}-${{ hashFiles('requirements.txt') }}
-
-      - name: Download dependencies
-        if: steps.depcache.outputs.cache-hit != 'true'
+          python-version: "3.11"
+      - run: python -m pip install . -r docs/requirements.txt build twine
+      - run: sphinx-build -W -b html docs/source docs/_build/html
+      - run: sphinx-build -W -b doctest docs/source docs/_build/doctest
+      - name: Run all examples against the installed package
+        env:
+          MPLBACKEND: Agg
         run: |
-          pip download --dest=deps -r requirements.txt
-
-      - name: Install dependencies
+          for script in examples/*.py; do
+            echo "Running $script"
+            case "$script" in
+              *plot_benchmark.py) python -I "$script" --output "$RUNNER_TEMP/benchmark.png" ;;
+              *sonia_map.py|*fuzzy_sonia.py|*dynamic_ssnn.py|*pareto_ssnn.py)
+                python -I "$script" --plot "$RUNNER_TEMP/$(basename "$script").png" ;;
+              *) python -I "$script" ;;
+            esac
+          done
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Bundle the offline manual
+        working-directory: docs/_build/html
         run: |
-          pip install -U --no-index --find-links=deps deps/*
-
-      - name: Run tests
-        run: |
-          pytest --doctest-modules --junitxml=junit/pytest-results-${{ matrix.python-version }}.xml --cov=$PROJECT_NAME --cov-report=xml tests/
-          flake8 tests/
-
-      - name: Upload pytest test results
-        uses: actions/upload-artifact@v4
+          version=$(python -I -c "import imainet; print(imainet.__version__)")
+          zip -qr "../../../imainet-${version}-docs.zip" . -x '.buildinfo' '.doctrees/*'
+      - uses: actions/upload-artifact@v4
         with:
-          name: pytest-results-${{ matrix.python-version }}
-          path: junit/pytest-results-${{ matrix.python-version }}.xml
-        if: always()
+          name: release-files
+          path: |
+            dist/
+            imainet-*-docs.zip
+          if-no-files-found: error
 
-      - name: Install distribution dependencies
-        run: pip install --upgrade twine setuptools wheel
-        if: matrix.python-version == 3.11
-
-      - name: Create distribution package
-        run: python setup.py sdist bdist_wheel
-        if: matrix.python-version == 3.11
-
-      - name: Upload distribution package
-        uses: actions/upload-artifact@v4
+  release:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: dist-package-${{ matrix.python-version }}
-          path: dist
-        if: matrix.python-version == 3.11
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+      - name: Verify the tag against main and the built version
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          version="${GITHUB_REF_NAME#v}"
+          test -f "dist/imainet-$version-py3-none-any.whl"
+          test -f "dist/imainet-$version.tar.gz"
+          test -f "imainet-$version-docs.zip"
+      - name: Release the distributions and HTML documentation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "IMAINET $GITHUB_REF_NAME" \
+              --notes-file ChangeLog.md dist/* imainet-*-docs.zip
+          fi
 
   publish:
     runs-on: ubuntu-latest
-    needs: build
-    if: github.event_name == 'release'
+    needs: release
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      HAS_TEST_TOKEN: ${{ secrets.test_pypi_password != '' }}
     steps:
-      - name: Download a distribution artifact
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: dist-package-3.11
-          path: dist
-
-      - name: Publish distribution 📦 to Test PyPI
+          name: release-files
+      - name: Publish distribution to TestPyPI when configured
+        if: env.HAS_TEST_TOKEN == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          skip_existing: true
-          user: __token__
+          skip-existing: true
           password: ${{ secrets.test_pypi_password }}
-          repository_url: https://test.pypi.org/legacy/
-
-      - name: Publish distribution 📦 to PyPI
+          repository-url: https://test.pypi.org/legacy/
+      - name: Publish distribution to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          user: __token__
           password: ${{ secrets.pypi_password }}

@@ -1,71 +1,55 @@
-#!/usr/bin/env python
-# Created by "Thieu" at 13:29, 10/05/2025 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
-
+from pathlib import Path
 from setuptools import setup, find_packages
 
 
+VERSION = "1.0.0"
+REPO = "https://github.com/thieu1995/IMAINET"
+
+
 def readme():
-    with open('README.md', encoding='utf-8') as f:
-        README = f.read()
-    return README
+    # Resolve relative links and figures on the PyPI description page.
+    text = Path("README.md").read_text(encoding="utf-8")
+    raw = f"https://raw.githubusercontent.com/thieu1995/IMAINET/v{VERSION}/"
+    text = text.replace("](docs/source/sonia_map.png)", f"]({raw}docs/source/sonia_map.png)")
+    for prefix in ("examples/", "docs/", "ChangeLog.md", "CITATION.cff", "LICENSE"):
+        text = text.replace(f"]({prefix}", f"]({REPO}/blob/v{VERSION}/{prefix}")
+    return text
 
 
 setup(
     name="imainet",
-    version="0.1.0",
+    version=VERSION,
     author="Thieu",
     author_email="nguyenthieu2102@gmail.com",
-    description="IMAINET: An Immune Algorithm-Inspired Neural Network Framework",
+    description="IMAINET: An Immune Algorithm-Inspired Neural Network Framework for Machine Learning",
     long_description=readme(),
     long_description_content_type="text/markdown",
-    keywords = ["immune algorithm", "immune-inspired learning", "neural network",
-        "SONIA", "self-organizing neural network", "metaheuristic optimization",
-        "machine learning", "artificial immune system", "hybrid learning",
-        "ridge regression", "least squares", "clonal selection",
-        "affinity maturation", "bio-inspired", "evolutionary computation",
-        "stochastic optimization", "swarm intelligence", "adaptive systems",
-        "AI", "ML framework", "open source AI", "AI library",
-        "interpretable machine learning", "scikit-learn", "sklearn compatible",
-        "pattern recognition", "intelligent systems",
-        "classification", "regression", "data science", "automated training",
-        "PyTorch", "Classification", "Regression", "Supervised Learning", "Model Training",
-        "Python Framework", "Gradient Descent Optimization", "Model Wrapping",
-        "Benchmarking", "artificial intelligence", "metaheuristics",
-        "metaheuristic optimization", "nature-inspired algorithms", "generalization",
-        "optimization algorithms", "model selection", "Cross-validation"
-        "Genetic algorithm (GA)", "Particle swarm optimization (PSO)", "Ant colony optimization (ACO)",
-        "Differential evolution (DE)", "Simulated annealing", "Grey wolf optimizer (GWO)",
-        "Whale Optimization Algorithm (WOA)", "automl", "parameter search", "mealpy", "search algorithm",
-        "optimization framework", "global optimization", "local optimization",
-        "Computational intelligence", "Robust optimization", "metaheuristic algorithms",
-        "nature-inspired computing", "swarm-based computation", "gradient-free optimization"],
+    keywords=["SONIA", "SSNN", "immune algorithm", "machine learning", "metaheuristics", "mealpy"],
     url="https://github.com/thieu1995/IMAINET",
     project_urls={
-        'Documentation': 'https://imainet.readthedocs.io/',
-        'Source Code': 'https://github.com/thieu1995/IMAINET',
-        'Bug Tracker': 'https://github.com/thieu1995/IMAINET/issues',
-        'Change Log': 'https://github.com/thieu1995/IMAINET/blob/main/ChangeLog.md',
-        'Forum': 'https://t.me/+fRVCJGuGJg1mNDg1',
+        "Documentation": f"{REPO}/blob/v{VERSION}/docs/README.md",
+        "Source Code": "https://github.com/thieu1995/IMAINET",
+        "Bug Tracker": "https://github.com/thieu1995/IMAINET/issues",
+        "Change Log": "https://github.com/thieu1995/IMAINET/blob/main/ChangeLog.md",
+        "Forum": "https://t.me/+fRVCJGuGJg1mNDg1",
     },
-    packages=find_packages(exclude=['tests*', 'examples*']),
+    packages=find_packages(exclude=["tests*", "examples*"]),
     include_package_data=True,
-    license="GPLv3",
+    license="MIT",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
         "Intended Audience :: Education",
         "Intended Audience :: Information Technology",
         "Intended Audience :: Science/Research",
-        "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+        "License :: OSI Approved :: MIT License",
         "Natural Language :: English",
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
-        "Topic :: System :: Benchmark",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
         "Topic :: Scientific/Engineering",
         "Topic :: Scientific/Engineering :: Mathematics",
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -77,10 +61,7 @@ setup(
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Topic :: Utilities",
     ],
-    install_requires=["numpy>=1.17.1,<=1.26.0", "scipy>=1.7.1", "scikit-learn>=1.0.2",
-                      "pandas>=1.3.5", "mealpy>=3.0.1", "permetrics>=2.0.0", "torch>=2.0.0"],
-    extras_require={
-        "dev": ["pytest>=7.0", "pytest-cov==4.0.0", "flake8>=4.0.1"],
-    },
-    python_requires='>=3.8',
+    install_requires=Path("requirements.txt").read_text().splitlines(),
+    extras_require={"dev": ["pytest>=7", "pytest-cov>=4", "flake8>=5", "build>=1"]},
+    python_requires=">=3.8",
 )
