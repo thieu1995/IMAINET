@@ -8,3 +8,7 @@ __all__ = ["DataTransformer", "SoniaTransformer"]
 from .gradient import SoniaClassifier, SoniaRegressor
 
 __all__ += ["SoniaClassifier", "SoniaRegressor"]
+
+from .ridge import RidgeSoniaClassifier, RidgeSoniaRegressor
+
+__all__ += ["RidgeSoniaClassifier", "RidgeSoniaRegressor"]
