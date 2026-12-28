@@ -1,5 +1,5 @@
-IMAINET
-=======
+IMAINET 1.0.0
+=============
 
 An Immune Algorithm-Inspired Neural Network Framework for Machine Learning
 

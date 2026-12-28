@@ -20,7 +20,7 @@ def adam(model, H, y, H_val, y_val, initial):
     X = np.column_stack((H, np.ones(len(H))))
     monitor, targets = (X, y) if H_val is None else (np.column_stack((H_val, np.ones(len(H_val)))), y_val)
     weights = initial.copy()
-    best = loss(targets, monitor @ weights, classification)
+    best = loss(targets, monitor.dot(weights), classification)
     model.weights_ = weights.copy()
     model.best_epoch_ = 0
     model.loss_curve_ = []
@@ -29,14 +29,14 @@ def adam(model, H, y, H_val, y_val, initial):
         order = rng.permutation(len(X)) if model.shuffle else np.arange(len(X))
         for start in range(0, len(X), model.batch_size):
             ids = order[start : start + model.batch_size]
-            scores = X[ids] @ weights
+            scores = X[ids].dot(weights)
             predicted = softmax(scores, axis=1) if classification else scores
-            gradient = X[ids].T @ (predicted - y[ids]) / len(ids)
+            gradient = X[ids].T.dot(predicted - y[ids]) / len(ids)
             step += 1
             m = 0.9 * m + 0.1 * gradient
             v = 0.999 * v + 0.001 * gradient**2
             weights -= model.learning_rate * (m / (1 - 0.9**step)) / (np.sqrt(v / (1 - 0.999**step)) + 1e-8)
-        current = loss(targets, monitor @ weights, classification)
+        current = loss(targets, monitor.dot(weights), classification)
         model.loss_curve_.append(current)
         if current < best:
             best, model.best_epoch_, model.weights_ = current, epoch, weights.copy()

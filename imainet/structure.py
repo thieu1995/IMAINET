@@ -6,7 +6,7 @@ import numpy as np
 from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin, clone
 from sklearn.preprocessing import StandardScaler
 
-from .base import _Network, _Probability, loss
+from .base import _Network, _Probability, loss, readout
 from .features import SoniaTransformer
 from .pruning import require_validation
 from .ridge import ridge_weights
@@ -34,7 +34,7 @@ class _GrowthLoss:
         H = layer.fit_transform(self.X)
         scale = StandardScaler().fit(H)
         weights = ridge_weights(scale.transform(H), self.y, 10.0 ** vector[2])
-        scores = scale.transform(layer.transform(self.X_val)) @ weights[:-1] + weights[-1]
+        scores = readout(scale.transform(layer.transform(self.X_val)), weights)
         return float(
             loss(self.y_val, scores, self.classifier) + self.penalty * layer.n_hidden_ / layer.max_nodes
         )

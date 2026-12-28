@@ -11,6 +11,11 @@ from sklearn.utils.validation import check_is_fitted
 from .features import SoniaTransformer, validate_data
 
 
+def readout(H, weights):
+    """Apply a 2D output matrix with the bias in its last row."""
+    return H.dot(weights[:-1]) + weights[-1]
+
+
 def loss(y, scores, classifier):
     """Mean cross entropy or half mean squared error (per sample)."""
     if classifier:
@@ -94,7 +99,7 @@ class _Network(BaseEstimator):
     def _scores(self, X):
         check_is_fitted(self, "weights_")
         X = validate_data(self, X, reset=False, dtype=float)
-        return self._predict_features(X) @ self.weights_[:-1] + self.weights_[-1]
+        return readout(self._predict_features(X), self.weights_)
 
     def predict(self, X):
         """Return original class labels or predictions in the original target units."""

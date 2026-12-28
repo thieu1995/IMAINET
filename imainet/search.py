@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin
 
-from .base import _Network, _Probability, loss
+from .base import _Network, _Probability, loss, readout
 from .features import positive
 
 
@@ -59,7 +59,7 @@ class _OutputLoss:
 
     def __call__(self, vector):
         weights = vector.reshape(self.H.shape[1] + 1, self.y.shape[1])
-        return float(loss(self.y, self.H @ weights[:-1] + weights[-1], self.classifier))
+        return float(loss(self.y, readout(self.H, weights), self.classifier))
 
 
 class _Mha(_Network):

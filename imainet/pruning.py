@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin
 
-from .base import _Network, _Probability, loss
+from .base import _Network, _Probability, loss, readout
 from .ridge import ridge_weights
 from .search import solve
 
@@ -29,7 +29,7 @@ class _MaskLoss:
     def __call__(self, vector):
         mask = selected(vector)
         weights = ridge_weights(self.H[:, mask], self.y, self.alpha)
-        scores = self.H_val[:, mask] @ weights[:-1] + weights[-1]
+        scores = readout(self.H_val[:, mask], weights)
         return float(loss(self.y_val, scores, self.classifier) + self.penalty * mask.mean())
 
 

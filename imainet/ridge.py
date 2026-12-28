@@ -1,17 +1,22 @@
 """Closed-form regularized output fitting, also used during structure search."""
 
 import numpy as np
+from scipy.linalg import lstsq
 from sklearn.base import ClassifierMixin, RegressorMixin, MultiOutputMixin
-from sklearn.linear_model import Ridge
 
 from .base import _Network, _Probability
 from .features import positive
 
 
 def ridge_weights(H, y, alpha):
+    """Solve augmented least squares with an unpenalized intercept."""
     positive(alpha, "alpha")
-    fitted = Ridge(alpha=alpha).fit(H, y)
-    return np.vstack((np.atleast_2d(fitted.coef_).T, fitted.intercept_))
+    # Avoid squaring the condition number through the normal equations.
+    center, offset = H.mean(axis=0), y.mean(axis=0)
+    design = np.vstack((H - center, np.sqrt(alpha) * np.eye(H.shape[1])))
+    targets = np.vstack((y - offset, np.zeros((H.shape[1], y.shape[1]))))
+    coef = lstsq(design, targets, lapack_driver="gelsy")[0]
+    return np.vstack((coef, offset - center.dot(coef)))
 
 
 class _Ridge(_Network):
