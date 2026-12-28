@@ -1,9 +1,4 @@
-#!/usr/bin/env python
-# Created by "Thieu" at 13:29, 10/05/2025 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
-
+from pathlib import Path
 from setuptools import setup, find_packages
 
 
@@ -15,33 +10,13 @@ def readme():
 
 setup(
     name="imainet",
-    version="0.1.0",
+    version="1.0.0",
     author="Thieu",
     author_email="nguyenthieu2102@gmail.com",
-    description="IMAINET: An Immune Algorithm-Inspired Neural Network Framework",
+    description="IMAINET: An Immune Algorithm-Inspired Neural Network Framework for Machine Learning",
     long_description=readme(),
     long_description_content_type="text/markdown",
-    keywords = ["immune algorithm", "immune-inspired learning", "neural network",
-        "SONIA", "self-organizing neural network", "metaheuristic optimization",
-        "machine learning", "artificial immune system", "hybrid learning",
-        "ridge regression", "least squares", "clonal selection",
-        "affinity maturation", "bio-inspired", "evolutionary computation",
-        "stochastic optimization", "swarm intelligence", "adaptive systems",
-        "AI", "ML framework", "open source AI", "AI library",
-        "interpretable machine learning", "scikit-learn", "sklearn compatible",
-        "pattern recognition", "intelligent systems",
-        "classification", "regression", "data science", "automated training",
-        "PyTorch", "Classification", "Regression", "Supervised Learning", "Model Training",
-        "Python Framework", "Gradient Descent Optimization", "Model Wrapping",
-        "Benchmarking", "artificial intelligence", "metaheuristics",
-        "metaheuristic optimization", "nature-inspired algorithms", "generalization",
-        "optimization algorithms", "model selection", "Cross-validation"
-        "Genetic algorithm (GA)", "Particle swarm optimization (PSO)", "Ant colony optimization (ACO)",
-        "Differential evolution (DE)", "Simulated annealing", "Grey wolf optimizer (GWO)",
-        "Whale Optimization Algorithm (WOA)", "automl", "parameter search", "mealpy", "search algorithm",
-        "optimization framework", "global optimization", "local optimization",
-        "Computational intelligence", "Robust optimization", "metaheuristic algorithms",
-        "nature-inspired computing", "swarm-based computation", "gradient-free optimization"],
+    keywords=["SONIA", "SSNN", "immune algorithm", "machine learning", "metaheuristics", "mealpy"],
     url="https://github.com/thieu1995/IMAINET",
     project_urls={
         'Documentation': 'https://imainet.readthedocs.io/',
@@ -77,10 +52,7 @@ setup(
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Topic :: Utilities",
     ],
-    install_requires=["numpy>=1.17.1,<=1.26.0", "scipy>=1.7.1", "scikit-learn>=1.0.2",
-                      "pandas>=1.3.5", "mealpy>=3.0.1", "permetrics>=2.0.0", "torch>=2.0.0"],
-    extras_require={
-        "dev": ["pytest>=7.0", "pytest-cov==4.0.0", "flake8>=4.0.1"],
-    },
-    python_requires='>=3.8',
+    install_requires=Path("requirements.txt").read_text().splitlines(),
+    extras_require={"dev": ["pytest>=7", "pytest-cov>=4", "flake8>=5", "build>=1"]},
+    python_requires=">=3.8",
 )
