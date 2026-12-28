@@ -16,3 +16,7 @@ __all__ += ["RidgeSoniaClassifier", "RidgeSoniaRegressor"]
 from .search import MhaSoniaClassifier, MhaSoniaRegressor
 
 __all__ += ["MhaSoniaClassifier", "MhaSoniaRegressor"]
+
+from .hybrid import HybridSoniaClassifier, HybridSoniaRegressor
+
+__all__ += ["HybridSoniaClassifier", "HybridSoniaRegressor"]
