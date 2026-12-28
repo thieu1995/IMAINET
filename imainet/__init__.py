@@ -4,3 +4,7 @@ from .features import DataTransformer, SoniaTransformer
 
 __version__ = "1.0.0"
 __all__ = ["DataTransformer", "SoniaTransformer"]
+
+from .gradient import SoniaClassifier, SoniaRegressor
+
+__all__ += ["SoniaClassifier", "SoniaRegressor"]
