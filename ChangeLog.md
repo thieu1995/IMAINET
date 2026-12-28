@@ -1,10 +1,17 @@
 # Change log
 
-## 🧬 1.0.0 — First release candidate
+## 🧬 1.0.0 — 2026-12-28
+
+### Deployment and licensing
+
+- Released IMAINET under the MIT license. Included the license in the source distribution and wheel.
+- Pareto SSNN now compacts the encoder and hidden standardizer during fit. Set `keep_archive=True` to preview other solutions with `select_solution(i, keep_archive=True)`. Calling `select_solution(i)` finalizes that row and releases the archive. The front and the original support mask remain inspectable.
+- Applied physical node removal to PrunedSonia. Both families expose `n_hidden_before_pruning_` and preserve the original training hit counts of surviving prototypes.
+- Added a before/after benchmark using the same fitted solution and an offline HTML manual with model selection, persistence and troubleshooting guides.
 
 ### Research and usage
 
-- Added 14 annotated examples, an illustrated walkthrough of prototype refinement and a reading guide separating SONIA, SOM and output feedback.
+- Added 15 annotated examples, an illustrated walkthrough of prototype refinement and a reading guide separating SONIA, SOM and output feedback.
 - Compared GWO, PSO and DE on 243 fold fits and published the fold results. Added a reproducible check against constrained least squares.
 - Changed the default bound for `MhaSoniaRegressor` from 1.0 to sqrt(3 / hidden width). A fixed positive bound remains supported. Added MAE as an optional objective and exposed `weight_bound_` and `objective_`.
 - Added `GridSoniaTransformer` for batch SOM refinement after immune growth and `FeedbackSsnnRegressor` for one-step scenarios and recursive forecasts.
@@ -13,7 +20,7 @@
 
 - Added `FuzzySoniaTransformer` with triangle intersection heights, measurement triples, a point-data mode and sensor-wise scaling.
 - Added `DynamicSsnnClassifier` and `DynamicSsnnRegressor` with fitted context prototypes. Use `predict_sequence` for ordered data, `predict` for independent next steps and `reset=True` to begin a new trajectory.
-- Added `ParetoSsnnClassifier` and `ParetoSsnnRegressor` with binary NSGA-II, deterministic threaded evaluation, a nondominated archive and `select_solution` for switching readouts.
+- Added `ParetoSsnnClassifier` and `ParetoSsnnRegressor` with binary NSGA-II, deterministic threaded evaluation, an optional nondominated archive and `select_solution` for finalizing a compact model.
 - Documented source equations, implementation choices and limitations. Included reproducible figures for all three tutorials.
 
 ### Hidden layers
@@ -40,5 +47,4 @@
 ### Scope
 
 - Dense finite numeric inputs only. Impute missing values and encode categories before fitting.
-- Pruning selects columns for the output and retains the original encoder for inspection. It does not reduce the cost of computing the full distance matrix.
 - The previous 0.1.0 metadata described the repository scaffold. This is the first implemented public API.

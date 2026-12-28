@@ -6,7 +6,8 @@ with ``python examples/first_steps.py``. All data are local or generated.
 
 For uncertain sensors see :doc:`fuzzy`. For hidden-state memory and
 chronological model selection see :doc:`dynamic`. For a multi-objective
-search with a node budget see :doc:`pareto`.
+search with a node budget see :doc:`pareto`. Measure its size and
+prediction time with ``examples/pareto_pruning.py`` in :doc:`deployment`.
 
 Trace a sensor reading
 ----------------------

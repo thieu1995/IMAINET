@@ -10,6 +10,31 @@ from .ridge import ridge_weights
 from .search import solve
 
 
+def _compact_hidden(model):
+    """Slice the fitted clone and its column statistics in original unit order."""
+    encoder, scaler, mask = model.encoder_, model.hidden_scaler_, model.support_
+    # Boolean indexing allocates fresh arrays, so discarded units can be freed.
+    # Counts describe the original training assignments. Reassignment would
+    # require the training rows and would change their interpretation.
+    encoder.n_constructed_ = int(mask[: encoder.n_constructed_].sum())
+    encoder.n_hidden_ = model.n_hidden_
+    for name in ("counts_", "grid_", "initial_centers_"):
+        if hasattr(encoder, name):
+            setattr(encoder, name, getattr(encoder, name)[mask])
+    if hasattr(encoder, "triangles_"):
+        encoder.triangles_ = encoder.triangles_[mask]
+        encoder.centers_ = encoder.triangles_[:, :, 1]
+    else:
+        encoder.centers_ = encoder.centers_[mask]
+    scaler.n_features_in_ = model.n_hidden_
+    for name in ("mean_", "var_", "scale_", "n_samples_seen_"):
+        values = getattr(scaler, name)
+        if np.ndim(values):
+            setattr(scaler, name, values[mask])
+    if hasattr(scaler, "feature_names_in_"):
+        scaler.feature_names_in_ = encoder.get_feature_names_out()
+
+
 def selected(vector):
     mask = vector >= 0.5
     mask[vector.argmax()] = True
@@ -70,14 +95,11 @@ class _Pruned(_Network):
         H, H_val = self._encode(X, X_val)
         objective = _MaskLoss(H, y, H_val, y_val, self._classification, self.alpha, self.size_penalty)
         vector = solve(self, objective, np.zeros(self.n_hidden_), np.ones(self.n_hidden_))
+        self.n_hidden_before_pruning_ = self.n_hidden_
         self.support_ = selected(vector)
         self.n_hidden_ = int(self.support_.sum())
-        # Keep the original encoder intact for inspection. Only selected columns
-        # are connected to the output, including during prediction.
         self.weights_ = ridge_weights(H[:, self.support_], y, self.alpha)
-
-    def _predict_features(self, X):
-        return self._features(X)[:, self.support_]
+        _compact_hidden(self)
 
 
 class PrunedSoniaRegressor(RegressorMixin, MultiOutputMixin, _Pruned):

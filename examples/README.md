@@ -1,4 +1,4 @@
-# Learn IMAINET by running 14 examples
+# Learn IMAINET by running 15 examples
 
 From the checkout, install once with `python -m pip install -e .`. Run the commands from the repository root. All datasets are included in scikit-learn or generated locally. Set `TQDM_DISABLE=1` before starting Python if you prefer a quiet terminal.
 
@@ -56,6 +56,10 @@ python examples/dynamic_ssnn.py --plot context.png
 python examples/pareto_ssnn.py --plot front.png
 ```
 
-## 6 · Follow the research
+## 6 · Compare the same model before and after pruning
+
+Run [pareto_pruning.py](pareto_pruning.py) with `python examples/pareto_pruning.py --budget 6`. The script previews one affordable solution and then permanently removes the unused units. Check the original indices, computed width, bytes, batch latency and prediction differences. Repeat with `--budget 12` to see how much of the cost depends on width. Read the [deployment guide](../docs/source/deployment.rst) for the distinction between preview and final selection.
+
+## 7 · Follow the research
 
 Read the [original SONIA paper](https://doi.org/10.1016/j.asoc.2004.10.008) for construction and mutation. Then follow the [annotated reading guide](../docs/source/research.rst) to the thesis implementation, Kohonen maps, fuzzy similarity, financial forecasting and recurrent output feedback.

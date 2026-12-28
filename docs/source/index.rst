@@ -4,8 +4,11 @@ IMAINET 1.0.0
 An Immune Algorithm-Inspired Neural Network Framework for Machine Learning
 
 IMAINET learns a variable set of hidden units and maps their responses to
-class labels or continuous targets. Install a checkout with
-``python -m pip install .`` on Python 3.8 or newer.
+class labels or continuous targets. Install with
+``python -m pip install imainet==1.0.0`` on Python 3.8 or newer.
+Start with :doc:`quickstart`. Use :doc:`training` to design an evaluation,
+:doc:`deployment` to measure a compact model and :doc:`api` to look up
+parameters and fitted attributes. IMAINET is distributed under the MIT license.
 
 Research and implementation at a glance
 ---------------------------------------
@@ -29,17 +32,19 @@ The examples use local or simulated data.
      - Freeze input prototypes, learn context by batch averages and fit ridge.
    * - :doc:`pareto`
      - Deb et al. (2002). Nondominated sorting, crowding and elitist survival.
-     - Search binary SONIA masks, retain a validation archive and select by node budget.
+     - Search binary SONIA masks, select by validation loss and physically remove unused units.
 
 .. toctree::
    :maxdepth: 2
 
+   quickstart
    research
    fuzzy
    dynamic
    pareto
    methods
    training
+   deployment
    benchmark
    examples
    api

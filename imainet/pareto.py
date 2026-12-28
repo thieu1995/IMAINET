@@ -9,6 +9,7 @@ from sklearn.utils.validation import check_is_fitted
 
 from .base import _Network, _Probability, loss, readout
 from .features import positive
+from .pruning import _compact_hidden
 from .ridge import ridge_weights
 
 
@@ -98,6 +99,7 @@ class _Pareto(_Network):
         shuffle=True,
         n_jobs=1,
         random_state=None,
+        keep_archive=False,
     ):
         self.encoder = encoder
         self.alpha = alpha
@@ -108,10 +110,13 @@ class _Pareto(_Network):
         self.shuffle = shuffle
         self.n_jobs = n_jobs
         self.random_state = random_state
+        self.keep_archive = keep_archive
 
     def _train(self, X, y, X_val, y_val):
         for name in ("generations", "pop_size", "n_jobs"):
             positive(getattr(self, name), name, integer=True)
+        if not isinstance(self.keep_archive, bool):
+            raise ValueError("keep_archive must be a boolean")
         if self.pop_size < 2:
             raise ValueError("pop_size must be at least two")
         if X_val is None:
@@ -137,8 +142,8 @@ class _Pareto(_Network):
         else:
             with ThreadPoolExecutor(max_workers=self.n_jobs) as pool:
                 result = _search(*args, pool.map)
-        self.pareto_front_, self.pareto_masks_, self.n_evaluations_ = result
-        self.pareto_weights_ = [ridge_weights(H[:, mask], y, self.alpha) for mask in self.pareto_masks_]
+        self.pareto_front_, masks, self.n_evaluations_ = result
+        self.n_hidden_before_pruning_ = H.shape[1]
         front = self.pareto_front_
         if self.selection == "balanced":
             span = np.ptp(front, axis=0)
@@ -146,25 +151,56 @@ class _Pareto(_Network):
             index = np.argmin(np.linalg.norm(normalized, axis=1))
         else:
             index = 0 if self.selection == "smallest" else len(front) - 1
-        self.select_solution(index)
+        self.pareto_masks_ = masks
+        # The default path solves just one final readout. Exploratory fits
+        # keep all readouts so switching never needs the training rows.
+        self.pareto_weights_ = [
+            ridge_weights(H[:, mask], y, self.alpha) if self.keep_archive or i == index else None
+            for i, mask in enumerate(masks)
+        ]
+        self.archive_available_ = True
+        self.select_solution(index, keep_archive=self.keep_archive)
 
-    def select_solution(self, index):
-        """Activate a fitted Pareto solution by zero-based index, without refitting."""
+    def _discard_archive(self):
+        del self.pareto_masks_
+        del self.pareto_weights_
+        self.archive_available_ = False
+
+    def select_solution(self, index=None, *, keep_archive=False):
+        """Activate a front row in place, pruning unused prototypes by default.
+
+        Fit with ``keep_archive=True`` to explore alternatives. Pass the same
+        flag here to preview a row without pruning. Call ``select_solution()``
+        to finalize the current row. Switching after pruning requires a refit.
+        The validation front and original support mask remain available.
+        """
         check_is_fitted(self, "pareto_front_")
+        if not isinstance(keep_archive, bool):
+            raise ValueError("keep_archive must be a boolean")
+        if index is None:
+            index = self.selected_index_
         if (
             not isinstance(index, Integral)
             or isinstance(index, bool)
             or not 0 <= index < len(self.pareto_front_)
         ):
             raise ValueError("index must refer to a row of pareto_front_")
+        if not self.archive_available_:
+            if index != self.selected_index_ or keep_archive:
+                raise ValueError("Model already pruned. Refit with keep_archive=True to switch solutions.")
+            return self
         self.selected_index_ = int(index)
         self.support_ = self.pareto_masks_[index].copy()
         self.n_hidden_ = int(self.support_.sum())
         self.weights_ = self.pareto_weights_[index].copy()
+        if not keep_archive:
+            _compact_hidden(self)
+            self._discard_archive()
         return self
 
     def _predict_features(self, X):
-        return self._features(X)[:, self.support_]
+        features = self._features(X)
+        return features[:, self.support_] if self.archive_available_ else features
 
 
 class ParetoSsnnRegressor(RegressorMixin, MultiOutputMixin, _Pareto):

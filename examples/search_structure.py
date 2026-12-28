@@ -28,7 +28,7 @@ options = dict(
 # on or off. The highest coordinate stays on even if all are below 0.5.
 pruned = PrunedSoniaClassifier(**options).fit(X, y)
 print("Kept indices", pruned.support_.nonzero()[0])
-print("Active / proposed units", pruned.n_hidden_, "/", pruned.encoder_.n_hidden_)
+print("Active / proposed units", pruned.n_hidden_, "/", pruned.n_hidden_before_pruning_)
 
 # Strategy B rebuilds the layer for each three-number candidate. This costs
 # more per evaluation, but the search dimension is independent of the width.

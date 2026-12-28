@@ -3,9 +3,9 @@
 **An Immune Algorithm-Inspired Neural Network Framework for Machine Learning**
 
 [![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)](https://github.com/thieu1995/IMAINET)
-[![Tests](https://github.com/thieu1995/IMAINET/actions/workflows/publish-package.yaml/badge.svg?branch=dev%2F1.0.0)](https://github.com/thieu1995/IMAINET/actions)
+[![Tests](https://github.com/thieu1995/IMAINET/actions/workflows/publish-package.yaml/badge.svg?branch=main)](https://github.com/thieu1995/IMAINET/actions)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-estimators-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
-[![License](https://img.shields.io/badge/license-GPLv3-blue)](https://github.com/thieu1995/IMAINET/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/thieu1995/IMAINET/blob/main/LICENSE)
 
 IMAINET learns the width of a hidden layer from training examples. Each hidden unit represents a prototype. When an input is too far from every prototype, the network can grow a new unit. You can inspect the resulting centers and train a classifier or regressor on their responses.
 
@@ -13,11 +13,13 @@ IMAINET learns the width of a hidden layer from training examples. Each hidden u
 
 ## 📦 Install
 
-From a checkout of version 1.0.0, run `python -m pip install .`. For development, run `python -m pip install -e ".[dev]"`. Python 3.8+ is supported. Adam runs on NumPy and SciPy. [MEALPY](https://github.com/thieu1995/mealpy) supplies the search algorithms and [Permetrics](https://github.com/thieu1995/permetrics) supplies evaluation metrics.
+Run `python -m pip install imainet==1.0.0` or install a checkout with `python -m pip install .`. For development, run `python -m pip install -e ".[dev]"`. Python 3.8+ is supported. Adam runs on NumPy and SciPy. [MEALPY](https://github.com/thieu1995/mealpy) supplies the search algorithms and [Permetrics](https://github.com/thieu1995/permetrics) supplies evaluation metrics.
+
+Read the [getting started guide](docs/source/quickstart.rst) or download the [offline HTML manual](https://github.com/thieu1995/IMAINET/releases/download/v1.0.0/imainet-1.0.0-docs.zip) and open `index.html`.
 
 ## 🧭 Learn by example
 
-Follow [14 annotated examples](examples/README.md), starting with [a single sensor reading](examples/first_steps.py). Trace the fifth hidden unit created by mutation, then reconstruct a prediction by hand. The [research guide](docs/source/research.rst) explains the connections to Kohonen maps and recurrent forecasting.
+Follow [15 annotated examples](examples/README.md), starting with [a single sensor reading](examples/first_steps.py). Trace the fifth hidden unit created by mutation, then reconstruct a prediction by hand. The [research guide](docs/source/research.rst) explains the connections to Kohonen maps and recurrent forecasting.
 
 ![SONIA prototypes connected by grid edges before and after batch SOM refinement](docs/source/sonia_map.png)
 
@@ -81,6 +83,23 @@ print(search.growth_params_, search.alpha_, search.n_hidden_)
 print(search.score(X_test, y_test))
 ```
 
+## ✂️ Deploy a smaller Pareto model
+
+By default, `fit` removes unused prototypes after selecting a solution. To set a hard budget, keep the archive temporarily and choose a row using validation loss. The following example reuses the Iris split above.
+
+```python
+import numpy as np
+from imainet import ParetoSsnnClassifier
+
+net = ParetoSsnnClassifier(keep_archive=True, random_state=42).fit(X_train, y_train)
+index = np.flatnonzero(net.pareto_front_[:, 1] <= 6)[-1]
+net.select_solution(index)
+print(net.n_hidden_before_pruning_, net.encoder_.n_hidden_)
+print(net.score(X_test, y_test))
+```
+
+[Measure prediction time, serialized size and numerical agreement](examples/pareto_pruning.py) or read the [deployment guide](docs/source/deployment.rst) before saving a model. Finalizing frees the archive. Switching to another solution then requires refitting.
+
 ## 📊 Diagnose direct weight search
 
 On Diabetes, the original three-epoch, six-individual GWO example gave CV MAE 99.84. With the same folds and seed, 30 epochs and 20 individuals gave 50.39 at fixed bounds and 45.16 with the new automatic bounds. The [full study](docs/source/benchmark.rst) compares three optimizers across seeds, checks each training objective and includes [raw results](docs/source/mha_folds.csv).
@@ -105,4 +124,4 @@ Read the [algorithm guide](docs/source/methods.rst), [validation and parallelism
 
 The implementation follows [Thieu Nguyen's thesis code](https://github.com/thieu1995/code_master_thesis/tree/38eecb7c59888abed4fe0e54ec84d20e3232b966) and the construction and mutation principles of [Widyanto et al., Applied Soft Computing (2005)](https://doi.org/10.1016/j.asoc.2004.10.008). See the algorithm guide for adaptations. Please use [CITATION.cff](CITATION.cff) when citing IMAINET.
 
-Released under the [GNU General Public License v3](LICENSE).
+Released under the [MIT License](LICENSE).

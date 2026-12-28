@@ -22,7 +22,7 @@ def main():
     X, X_test, y, y_test = train_test_split(X, y, test_size=0.2, random_state=5)
 
     # Decide on a deployment budget before looking at test results.
-    # This limit counts units connected to the output, not computed distances.
+    # Keep the full layer temporarily so we can inspect different budgets.
     budget = 8
     model = ParetoSsnnRegressor(
         encoder=SoniaTransformer(max_nodes=32),
@@ -30,6 +30,7 @@ def main():
         pop_size=30,
         validation_fraction=0.25,
         selection="balanced",
+        keep_archive=True,
         random_state=5,
         n_jobs=1,
     ).fit(X, y)
@@ -45,6 +46,7 @@ def main():
     # Rows are ordered by increasing width and decreasing validation loss.
     # The last affordable row gives the lowest loss under our chosen budget.
     chosen = np.flatnonzero(front[:, 1] <= budget)[-1]
+    # Finalize once. This releases unused prototypes and all alternative readouts.
     model.select_solution(chosen)
     print("Selected units", np.flatnonzero(model.support_))
     print("Final test metrics in original units", model.evaluate(y_test, model.predict(X_test)))

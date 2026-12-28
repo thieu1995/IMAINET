@@ -58,8 +58,8 @@ Reading and choosing the front
 -------------------------------
 
 ``pareto_front_`` stores pairs (validation loss, active units) in increasing
-width order. ``pareto_masks_`` and ``pareto_weights_`` use the same row
-order. ``n_evaluations_`` counts distinct masks. The selected model exposes
+width order. With ``keep_archive=True``, ``pareto_masks_`` and
+``pareto_weights_`` use the same row order. ``n_evaluations_`` counts distinct masks. The selected model exposes
 ``selected_index_``, ``support_``, ``n_hidden_`` and ``weights_``.
 
 * ``selection="error"`` takes the lowest validation loss by default.
@@ -68,8 +68,12 @@ order. ``n_evaluations_`` counts distinct masks. The selected model exposes
   and chooses the point nearest the ideal origin. A constant objective
   contributes zero. Ties favor smaller models.
 
-Call ``select_solution(i)`` to change the active mask and weights in place
-without another fit. The next fit starts a new search. Decide your budget
+By default, fit finalizes the selected row. To inspect alternatives, set
+``keep_archive=True`` in the constructor, then call
+``select_solution(i, keep_archive=True)`` to preview a row. Finalize with
+``select_solution(i)`` to remove unused nodes and alternative readouts.
+The next fit starts a new search. See :doc:`deployment` for a worked
+comparison. Decide your budget
 before inspecting test predictions. Repeatedly choosing among models on
 the test set compromises the final estimate. For performance comparisons,
 repeat the entire selection procedure inside each outer CV fold.
@@ -79,9 +83,8 @@ repeat the entire selection procedure inside each outer CV fold.
 
 In the example, the balanced solution uses three units. The eight-unit
 budget admits a model with lower validation loss. The horizontal axis
-counts connections to the output by hidden unit. Prediction still evaluates
-the full encoder before selecting columns, and the estimator stores the
-whole archive. This objective does not measure latency or total memory.
+counts the prototypes evaluated after finalization. Width is a proxy for
+cost. Measure latency and memory separately on your own workload.
 
 Run the tutorial
 ----------------

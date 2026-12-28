@@ -86,7 +86,8 @@ Compare ``best_solution_`` with the final ``weights_``.
 least 0.5 keep the unit. An empty mask keeps the highest value. Each
 candidate fits ridge on training columns and minimizes validation loss
 plus ``size_penalty`` times the retained fraction. Inspect ``support_`` and
-``n_hidden_``. Prediction computes the original layer and selects columns.
+``n_hidden_``. Only the retained units are evaluated at prediction time.
+See :doc:`deployment` for the index mapping and scaling statistics.
 
 **StructureSsnn** searches three continuous values in ``stimulation_bounds``,
 ``adaptation_bounds`` and ``log_alpha_bounds`` (base 10). Each evaluation

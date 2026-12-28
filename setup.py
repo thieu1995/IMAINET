@@ -2,15 +2,23 @@ from pathlib import Path
 from setuptools import setup, find_packages
 
 
+VERSION = "1.0.0"
+REPO = "https://github.com/thieu1995/IMAINET"
+
+
 def readme():
-    with open("README.md", encoding="utf-8") as f:
-        README = f.read()
-    return README
+    # Resolve relative links and figures on the PyPI description page.
+    text = Path("README.md").read_text(encoding="utf-8")
+    raw = f"https://raw.githubusercontent.com/thieu1995/IMAINET/v{VERSION}/"
+    text = text.replace("](docs/source/sonia_map.png)", f"]({raw}docs/source/sonia_map.png)")
+    for prefix in ("examples/", "docs/", "ChangeLog.md", "CITATION.cff", "LICENSE"):
+        text = text.replace(f"]({prefix}", f"]({REPO}/blob/v{VERSION}/{prefix}")
+    return text
 
 
 setup(
     name="imainet",
-    version="1.0.0",
+    version=VERSION,
     author="Thieu",
     author_email="nguyenthieu2102@gmail.com",
     description="IMAINET: An Immune Algorithm-Inspired Neural Network Framework for Machine Learning",
@@ -19,7 +27,7 @@ setup(
     keywords=["SONIA", "SSNN", "immune algorithm", "machine learning", "metaheuristics", "mealpy"],
     url="https://github.com/thieu1995/IMAINET",
     project_urls={
-        "Documentation": "https://imainet.readthedocs.io/",
+        "Documentation": f"{REPO}/blob/v{VERSION}/docs/README.md",
         "Source Code": "https://github.com/thieu1995/IMAINET",
         "Bug Tracker": "https://github.com/thieu1995/IMAINET/issues",
         "Change Log": "https://github.com/thieu1995/IMAINET/blob/main/ChangeLog.md",
@@ -27,14 +35,14 @@ setup(
     },
     packages=find_packages(exclude=["tests*", "examples*"]),
     include_package_data=True,
-    license="GPLv3",
+    license="MIT",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
         "Intended Audience :: Education",
         "Intended Audience :: Information Technology",
         "Intended Audience :: Science/Research",
-        "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+        "License :: OSI Approved :: MIT License",
         "Natural Language :: English",
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
