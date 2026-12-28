@@ -85,10 +85,13 @@ class _Network(BaseEstimator):
         H, H_val = self._encode(X, X_val)
         self._train_output(H, y, H_val, y_val)
 
+    def _predict_features(self, X):
+        return self._features(X)
+
     def _scores(self, X):
         check_is_fitted(self, "weights_")
         X = validate_data(self, X, reset=False, dtype=float)
-        return self._features(X) @ self.weights_[:-1] + self.weights_[-1]
+        return self._predict_features(X) @ self.weights_[:-1] + self.weights_[-1]
 
     def predict(self, X):
         """Return original class labels or predictions in the original target units."""
