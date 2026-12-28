@@ -13,6 +13,7 @@ class labels or continuous targets. Install a checkout with
    research
    fuzzy
    dynamic
+   pareto
    methods
    training
    benchmark

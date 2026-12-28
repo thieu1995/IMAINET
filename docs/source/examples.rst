@@ -5,7 +5,8 @@ Install the package and run each script from the repository root, starting
 with ``python examples/first_steps.py``. All data are local or generated.
 
 For uncertain sensors see :doc:`fuzzy`. For hidden-state memory and
-chronological model selection see :doc:`dynamic`.
+chronological model selection see :doc:`dynamic`. For a multi-objective
+search with a node budget see :doc:`pareto`.
 
 Trace a sensor reading
 ----------------------

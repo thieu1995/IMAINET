@@ -6,6 +6,7 @@ from .feedback import FeedbackSsnnRegressor
 from .fuzzy import FuzzySoniaTransformer
 from .gradient import SoniaClassifier, SoniaRegressor
 from .hybrid import HybridSoniaClassifier, HybridSoniaRegressor
+from .pareto import ParetoSsnnClassifier, ParetoSsnnRegressor
 from .pruning import PrunedSoniaClassifier, PrunedSoniaRegressor
 from .ridge import RidgeSoniaClassifier, RidgeSoniaRegressor
 from .search import MhaSoniaClassifier, MhaSoniaRegressor
@@ -25,6 +26,8 @@ __all__ = [
     "ImmuneSsnnTransformer",
     "MhaSoniaClassifier",
     "MhaSoniaRegressor",
+    "ParetoSsnnClassifier",
+    "ParetoSsnnRegressor",
     "PrunedSoniaClassifier",
     "PrunedSoniaRegressor",
     "RidgeSoniaClassifier",
