@@ -2,6 +2,7 @@
 
 from .features import DataTransformer, SoniaTransformer
 from .feedback import FeedbackSsnnRegressor
+from .fuzzy import FuzzySoniaTransformer
 from .gradient import SoniaClassifier, SoniaRegressor
 from .hybrid import HybridSoniaClassifier, HybridSoniaRegressor
 from .pruning import PrunedSoniaClassifier, PrunedSoniaRegressor
@@ -14,6 +15,7 @@ __version__ = "1.0.0"
 __all__ = [
     "DataTransformer",
     "FeedbackSsnnRegressor",
+    "FuzzySoniaTransformer",
     "GridSoniaTransformer",
     "HybridSoniaClassifier",
     "HybridSoniaRegressor",

@@ -11,6 +11,7 @@ class labels or continuous targets. Install a checkout with
    :maxdepth: 2
 
    research
+   fuzzy
    methods
    training
    benchmark

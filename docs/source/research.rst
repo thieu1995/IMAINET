@@ -76,13 +76,13 @@ at the forecast origin and a scorer that calls forecast. The examples
 show expanding-window evaluation. Disable the wrapped model's internal
 validation split to avoid validating on teacher-forced rows.
 
-A related direction
--------------------
+Fuzzy similarity
+----------------
 
 Widyanto et al. (2006), `A fuzzy-similarity-based self-organized network
 inspired by immune algorithm for three-mixture-fragrance recognition
 <https://doi.org/10.1109/TIE.2005.862212>`_, IEEE Transactions on
 Industrial Electronics 53(1), 313–321. F-SONIA explores fuzzy similarity
-for odor discrimination. This is a useful contrast with IMAINET's
-Euclidean winner selection. A Gaussian activation changes the response
-after selection and does not implement that paper's fuzzy matching.
+for odor discrimination. See :doc:`fuzzy` for the intersection formula,
+the input layout and the distinction between measured triangles and
+assumed spread.
