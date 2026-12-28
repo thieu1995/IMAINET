@@ -103,7 +103,9 @@ class _Network(BaseEstimator):
 
     def predict(self, X):
         """Return original class labels or predictions in the original target units."""
-        scores = self._scores(X)
+        return self._decode_scores(self._scores(X))
+
+    def _decode_scores(self, scores):
         if self._classification:
             return self.classes_[scores.argmax(axis=1)]
         values = self.target_scaler_.inverse_transform(scores)

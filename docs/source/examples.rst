@@ -4,7 +4,8 @@ Examples
 Install the package and run each script from the repository root, starting
 with ``python examples/first_steps.py``. All data are local or generated.
 
-For uncertain sensors see :doc:`fuzzy` with its complete tutorial.
+For uncertain sensors see :doc:`fuzzy`. For hidden-state memory and
+chronological model selection see :doc:`dynamic`.
 
 Trace a sensor reading
 ----------------------

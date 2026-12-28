@@ -12,6 +12,7 @@ class labels or continuous targets. Install a checkout with
 
    research
    fuzzy
+   dynamic
    methods
    training
    benchmark
