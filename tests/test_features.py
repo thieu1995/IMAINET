@@ -33,3 +33,11 @@ def test_gap_mutation(mutation):
     assert layer.n_hidden_ > layer.n_constructed_
     np.testing.assert_allclose(z, clone(layer).fit_transform(X))
     assert make_pipeline(layer, Ridge()).fit(X, X.ravel()).score(X, X.ravel()) > 0.75
+
+
+def test_immune_only():
+    from imainet import ImmuneSsnnTransformer
+
+    X = np.array([0.0] * 10 + [0.3, 0.9, 1.0]).reshape(-1, 1)
+    layer = ImmuneSsnnTransformer(stimulation_level=0.05, random_state=1).fit(X)
+    assert layer.n_hidden_ == layer.n_constructed_ == 4

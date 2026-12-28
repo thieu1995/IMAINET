@@ -20,3 +20,7 @@ __all__ += ["MhaSoniaClassifier", "MhaSoniaRegressor"]
 from .hybrid import HybridSoniaClassifier, HybridSoniaRegressor
 
 __all__ += ["HybridSoniaClassifier", "HybridSoniaRegressor"]
+
+from .ssnn import ImmuneSsnnTransformer
+
+__all__ += ["ImmuneSsnnTransformer"]
