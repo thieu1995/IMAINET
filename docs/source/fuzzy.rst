@@ -30,6 +30,9 @@ A query (2,3,4) and prototype (0,2,4) have similarity 2/3. Replacing
 the query by (1,3,5) raises it to 3/4 even though its mean is unchanged.
 This is the distinction that a distance between the two means misses.
 
+.. image:: fuzzy_overlap.png
+   :alt: Same measurement peak, wider support raises the intersection height from 0.667 to 0.750
+
 What IMAINET chooses
 --------------------
 
@@ -57,7 +60,7 @@ What IMAINET chooses
 Run the tutorial
 ----------------
 
-Run ``python examples/fuzzy_sonia.py`` from the checkout. First verify
+Run ``python examples/fuzzy_sonia.py --plot overlap.png`` from the checkout. First verify
 the two overlap values. Then vary the number of repeated readings and
 inspect how the prototype supports change.
 

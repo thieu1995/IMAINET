@@ -46,6 +46,11 @@ Encoder choices
   center distance divided by ``gauss_width``. All neighbors participate
   below five units. Otherwise ``neighbourhood_density`` sets their fraction.
 
+* ``GridSoniaTransformer`` refines a fixed set of grown units with
+  batch map updates. See :doc:`research` for the grid illustration.
+* ``FuzzySoniaTransformer`` uses triangular overlap in place of a
+  distance activation. See :doc:`fuzzy` for sensor packing and matching.
+
 The default identity response returns the distance itself. ELU has the
 same value for nonnegative distances. Other choices are tanh, sigmoid
 and Gaussian, with Gaussian response exp(-0.5 * (d / stimulation_level)^2).

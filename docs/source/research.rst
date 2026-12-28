@@ -1,6 +1,17 @@
 Research guide
 ==============
 
+Where to find the adaptations
+-----------------------------
+
+* :doc:`fuzzy` traces the triangular similarity calculation to F-SONIA
+  and explains how to work with measurements that lack repeated readings.
+* :doc:`dynamic` traces hidden feedback to DSIA and specifies the
+  context update used here. Compare output feedback in DSMIA below.
+* :doc:`pareto` applies a separate optimization method, NSGA-II, to
+  the choice of which SONIA nodes to use. The original NSGA-II paper
+  predates SONIA and makes no claims about this architecture.
+
 What came from the original SONIA?
 ----------------------------------
 

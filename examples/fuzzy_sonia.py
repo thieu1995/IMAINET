@@ -8,9 +8,15 @@ We borrow the triangular matching rule. The simulated sensor readings,
 SONIA construction on peaks and ridge readout are choices for this tutorial.
 """
 
+import argparse
+
 import numpy as np
 from sklearn.model_selection import GridSearchCV, train_test_split
 from imainet import FuzzySoniaTransformer, RidgeSoniaClassifier
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--plot", help="Save the tutorial figure as a PNG file")
+args = parser.parse_args()
 
 # Step 1. A prototype with support [0, 4] and peak 2. Two incoming sensors
 # report the same mean, 3. The second has a wider support toward the prototype.
@@ -21,6 +27,26 @@ print("Narrow vs wide measurement", matches.ravel())
 # For the first pair the facing slopes have widths 2 and 1, with peaks
 # one unit apart. The intersection height is 1 - 1/(2+1) = 2/3.
 np.testing.assert_allclose(matches.ravel(), [2 / 3, 3 / 4])
+
+if args.plot:
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True)
+    for ax, query, height in zip(axes, [[2, 3, 4], [1, 3, 5]], matches[:, 0]):
+        # The shaded intersection peaks where the two facing slopes meet.
+        x = np.linspace(0, 5, 601)
+        prototype = np.interp(x, [0, 2, 4], [0, 1, 0])
+        measurement = np.interp(x, query, [0, 1, 0])
+        ax.fill_between(x, np.minimum(prototype, measurement), color="#c6dde8")
+        ax.plot(x, prototype, color="#00736e", lw=2, label="Prototype")
+        ax.plot(x, measurement, color="#bd501e", lw=2, label="Measurement")
+        ax.scatter(4 - 2 * height, height, color="#223950", zorder=3)
+        ax.set(title=f"Intersection height {height:.3f}", xlabel="Sensor reading")
+    axes[0].set_ylabel("Membership")
+    axes[1].legend(frameon=False, loc="upper left", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(args.plot, dpi=145)
+    plt.close(fig)
 
 # Step 2. Simulate 240 independent events, two sensors per event and
 # eight repeat readings per sensor. Keep all repeats from an event together.

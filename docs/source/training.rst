@@ -9,7 +9,7 @@ Data boundaries
 2. Run cross-validation on the remaining data. Pass an unfitted encoder
    into the estimator. Pipeline steps are learned within each outer fold.
 3. For Adam, optionally reserve a fraction of each training fold with
-   ``validation_fraction``. Hybrid training defaults to 0.2. Pruning and
+   ``validation_fraction``. Hybrid training defaults to 0.2. Pruning, Pareto search and
    structure search require this internal split. Ridge and direct weight
    search use all rows passed to fit.
 4. Evaluate the selected estimator once on the final test set. Repeated
@@ -32,6 +32,12 @@ It restores the best weights even if ``patience=None`` disables early
 stopping. ``loss_curve_`` records one monitored loss per epoch.
 ``best_epoch_`` may be zero. Internal validation rows stay outside final
 weight fitting. Inspect ``n_train_`` and ``n_validation_``.
+
+For :doc:`dynamic`, use an expanding time split and a scorer that calls
+``predict_sequence`` on each contiguous validation block. For :doc:`pareto`,
+use ``n_jobs`` for concurrent mask evaluations and select one point using
+validation only. MEALPY execution modes below apply to the single-objective
+trainers.
 
 Seed and execution mode
 -----------------------

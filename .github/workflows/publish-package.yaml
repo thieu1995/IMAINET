@@ -41,6 +41,13 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install . -r docs/requirements.txt build twine
       - run: sphinx-build -W -b html docs/source docs/_build/html
+      - name: Run the research tutorials against the installed package
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python -I examples/fuzzy_sonia.py --plot "$RUNNER_TEMP/overlap.png"
+          python -I examples/dynamic_ssnn.py --plot "$RUNNER_TEMP/context.png"
+          python -I examples/pareto_ssnn.py --plot "$RUNNER_TEMP/front.png"
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - uses: actions/upload-artifact@v4

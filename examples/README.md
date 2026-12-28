@@ -1,4 +1,4 @@
-# Learn IMAINET by running ten examples
+# Learn IMAINET by running 14 examples
 
 From the checkout, install once with `python -m pip install -e .`. Run the commands from the repository root. All datasets are included in scikit-learn or generated locally. Set `TQDM_DISABLE=1` before starting Python if you prefer a quiet terminal.
 
@@ -40,6 +40,22 @@ python examples/plot_benchmark.py --csv results.csv --output comparison.png
 - [forecast.py](forecast.py) predicts the next value when the previous six observations are available. Each new window can use a newly observed value.
 - [feedback.py](feedback.py) forecasts a whole block from known future control inputs. Each forecast becomes the next input. Use `forecast(X_future)` for that sequence. Use `predict(X_scenarios)` to compare independent alternatives for the very next step.
 
-## 5 · Follow the research
+## 5 · Reproduce three research adaptations
+
+Run the following scripts from the checkout. The optional `--plot` flag saves each figure locally.
+
+| Experiment | Read first | What to inspect |
+| --- | --- | --- |
+| [Fuzzy SONIA](fuzzy_sonia.py) | [Source equations and data format](../docs/source/fuzzy.rst) | Compare a narrow and a wide measurement with identical means. Switch between measured triangles and point estimates. |
+| [Dynamic SSNN](dynamic_ssnn.py) | [Hidden feedback and batch context updates](../docs/source/dynamic.rst) | Compare memoryless and recurrent models across the same expanding time folds. |
+| [Pareto SSNN](pareto_ssnn.py) | [NSGA-II and model selection](../docs/source/pareto.rst) | Inspect the validation front and choose a solution under a predetermined budget. |
+
+```bash
+python examples/fuzzy_sonia.py --plot overlap.png
+python examples/dynamic_ssnn.py --plot context.png
+python examples/pareto_ssnn.py --plot front.png
+```
+
+## 6 · Follow the research
 
 Read the [original SONIA paper](https://doi.org/10.1016/j.asoc.2004.10.008) for construction and mutation. Then follow the [annotated reading guide](../docs/source/research.rst) to the thesis implementation, Kohonen maps, fuzzy similarity, financial forecasting and recurrent output feedback.

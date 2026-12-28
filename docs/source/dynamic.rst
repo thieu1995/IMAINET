@@ -80,9 +80,16 @@ scoring. Do not concatenate unrelated trajectories.
 Run the tutorial
 ----------------
 
-Run ``python examples/dynamic_ssnn.py``. The synthetic system depends on
+Run ``python examples/dynamic_ssnn.py --plot context.png``. The synthetic system depends on
 the previous control setting. Compare zero context with the nonzero
 settings on the same folds before looking at the last 60 observations.
+
+.. image:: dynamic_context.png
+   :alt: Intermediate context weights improve validation MAE on the simulated process
+
+In this simulated system the weight of 1 performed best among the four
+values tried. The value 2 gave larger errors. Tune the context weight
+for the actual process and sampling interval.
 
 .. literalinclude:: ../../examples/dynamic_ssnn.py
    :language: python

@@ -9,7 +9,7 @@
 
 IMAINET learns the width of a hidden layer from training examples. Each hidden unit represents a prototype. When an input is too far from every prototype, the network can grow a new unit. You can inspect the resulting centers and train a classifier or regressor on their responses.
 
-**SONIA** names the immune construction and mutation algorithm. **SSNN** (Self-Structure Neural Network) names the broader family, including immune-only and self-organizing map variants. All trainers accept any of the four encoders.
+**SONIA** names the immune construction and mutation algorithm. **SSNN** (Self-Structure Neural Network) names the broader family, including immune-only and self-organizing map variants. The static trainers accept five encoders. Dynamic SSNN learns its own recurrent layer.
 
 ## 📦 Install
 
@@ -17,9 +17,17 @@ From a checkout of version 1.0.0, run `python -m pip install .`. For development
 
 ## 🧭 Learn by example
 
-Follow [ten annotated examples](examples/README.md), starting with [a single sensor reading](examples/first_steps.py). Trace the fifth hidden unit created by mutation, then reconstruct a prediction by hand. The [research guide](docs/source/research.rst) explains the connections to Kohonen maps and recurrent forecasting.
+Follow [14 annotated examples](examples/README.md), starting with [a single sensor reading](examples/first_steps.py). Trace the fifth hidden unit created by mutation, then reconstruct a prediction by hand. The [research guide](docs/source/research.rst) explains the connections to Kohonen maps and recurrent forecasting.
 
 ![SONIA prototypes connected by grid edges before and after batch SOM refinement](docs/source/sonia_map.png)
+
+## 📚 Research and extensions
+
+| Guide | Published idea | IMAINET extension | Run the example |
+| --- | --- | --- | --- |
+| [Fuzzy SONIA](docs/source/fuzzy.rst) | [Widyanto et al. (2006)](https://doi.org/10.1109/TIE.2005.862212) use triangular overlap for repeated measurements | `FuzzySoniaTransformer` also supports point data with assumed uncertainty | [Sensor matching](examples/fuzzy_sonia.py) |
+| [Dynamic SSNN](docs/source/dynamic.rst) | [Hussain et al. (2018)](https://doi.org/10.1016/j.bdr.2018.04.002) feed back hidden responses | Batch context estimates on frozen SONIA prototypes with a ridge readout | [Sequential validation](examples/dynamic_ssnn.py) |
+| [Pareto SSNN](docs/source/pareto.rst) | [Deb et al. (2002)](https://doi.org/10.1109/4235.996017) describe NSGA-II | Binary node selection with an archive of validation loss versus active width | [Choose a node budget](examples/pareto_ssnn.py) |
 
 ## 🚀 First classifier
 
@@ -53,6 +61,8 @@ Each prefix below has two classes. Append `Classifier` for binary or multiclass 
 | `HybridSonia` | MEALPY initialization followed by Adam | Compare global search with local refinement |
 | `PrunedSonia` | MEALPY selection of active units, then ridge | Reduce the number of connected units |
 | `StructureSsnn` | Growth threshold, update rate and ridge penalty | Explore different hidden widths with just three search variables |
+| `DynamicSsnn` | Hidden feedback and ridge | Ordered sequences with memory |
+| `ParetoSsnn` | NSGA-II selection of hidden units and ridge | Inspect several loss and width trade-offs after one fit |
 
 For a first experiment, compare Adam and ridge on the same folds. A small search budget may be insufficient for direct weight optimization.
 
@@ -80,7 +90,7 @@ On Diabetes, the original three-epoch, six-individual GWO example gave CV MAE 99
 ## 🧪 Workflows
 
 - [Tune a pipeline with GridSearchCV](examples/classification.py) using nested parameters such as `net__encoder__stimulation_level`.
-- [Compare all six trainers](examples/compare.py) on identical folds and evaluate the winner on a held-out test set.
+- [Compare six training recipes](examples/compare.py) on identical folds and evaluate the winner on a held-out test set.
 - [Compare prototype neighborhoods](examples/sonia_map.py) in input space and on a fixed grid with `GridSoniaTransformer`.
 - [Compare pruning with structure search](examples/search_structure.py) and inspect selected nodes.
 - [Forecast a block recursively](examples/feedback.py) with `FeedbackSsnnRegressor.forecast`.

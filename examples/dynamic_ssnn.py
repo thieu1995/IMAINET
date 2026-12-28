@@ -7,6 +7,8 @@ IMAINET freezes the input centers, estimates context centers by averaging
 and fits a ridge readout. The synthetic process below is a teaching example.
 """
 
+import argparse
+
 import numpy as np
 from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 from imainet import DynamicSsnnClassifier, DynamicSsnnRegressor
@@ -17,6 +19,10 @@ def sequence_score(estimator, X, y):
     # a continuous rollout, so each row must see the previous hidden state.
     return -np.mean(np.abs(y - estimator.predict_sequence(X)))
 
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--plot", help="Save the tutorial figure as a PNG file")
+args = parser.parse_args()
 
 # Our input is a planned actuator setting. Measurements depend on both the
 # current and previous setting, so identical inputs need not give the same y.
@@ -61,3 +67,27 @@ pred = clf.predict_sequence(block)
 probs = clf.predict_proba_sequence(block)
 np.testing.assert_array_equal(clf.classes_[probs.argmax(axis=1)], pred)
 print("Test accuracy", np.mean(pred == labels[cut:]))
+
+# Plot only the validation results. No test score enters this comparison.
+if args.plot:
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(7, 3.7))
+    for alpha, color in [(0.01, "#00736e"), (1.0, "#bd501e")]:
+        records = [
+            (p["context_weight"], -score)
+            for p, score in zip(search.cv_results_["params"], search.cv_results_["mean_test_score"])
+            if p["alpha"] == alpha
+        ]
+        ax.plot(*zip(*records), marker="o", label=f"Ridge alpha {alpha}", color=color)
+    ax.set(
+        xlabel="Context weight",
+        ylabel="Mean validation MAE",
+        xticks=[0.0, 0.5, 1.0, 2.0],
+        title="Four expanding validation folds",
+    )
+    ax.grid(axis="y", alpha=0.2)
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(args.plot, dpi=145)
+    plt.close(fig)
